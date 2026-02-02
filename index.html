@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🎮 Matematik Savaşçısı - YKS RPG Quiz</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Inter:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@aspect/twemoji@15.0.3/dist/twemoji.min.js"
+        crossorigin="anonymous"></script>
+    <style>
+        :root {
+            --fire-red: #e63946;
+            --fire-orange: #f4a261;
+            --night-blue: #1d3557;
+            --night-dark: #0d1b2a;
+            --leaf-green: #2a9d8f;
+            --leaf-light: #40c9a2;
+            --gold: #ffd700;
+            --silver: #c0c0c0;
+            --text-light: #f1faee;
+            --text-muted: #a8dadc;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--night-dark) 0%, var(--night-blue) 50%, #1a1a2e 100%);
+            min-height: 100vh;
+            color: var(--text-light);
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 16px;
+            min-height: 100vh;
+        }
+
+        /* Nav Tabs */
+        .nav-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 6px;
+            border-radius: 16px;
+        }
+
+        .nav-tab {
+            flex: 1;
+            padding: 10px;
+            text-align: center;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+        }
+
+        .nav-tab.active {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--gold);
+        }
+
+        .nav-tab:hover {
+            color: var(--text-light);
+        }
+
+        /* Stats Bar */
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin: 16px 0;
+        }
+
+        .stat-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 10px 8px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .stat-item .icon {
+            font-size: 1.2rem;
+        }
+
+        .stat-item .value {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--gold);
+        }
+
+        .stat-item .label {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        /* XP Bar */
+        .xp-container {
+            margin: 16px 0;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 20px;
+            padding: 4px;
+        }
+
+        .xp-bar {
+            height: 24px;
+            background: linear-gradient(90deg, var(--leaf-green), var(--leaf-light));
+            border-radius: 16px;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .xp-text {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        .header {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .header h1 {
+            font-family: 'Cinzel', serif;
+            font-size: 1.8rem;
+            background: linear-gradient(135deg, var(--gold), var(--fire-orange));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header .subtitle {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-top: 5px;
+        }
+
+        /* Character Display */
+        .character-section {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .character-avatar {
+            width: 120px;
+            height: 150px;
+            margin: 0 auto;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .char-hat {
+            font-size: 2rem;
+            position: absolute;
+            top: -10px;
+            z-index: 10;
+        }
+
+        .char-face {
+            font-size: 4rem;
+            margin-top: 20px;
+        }
+
+        .char-body {
+            font-size: 2rem;
+            margin-top: -5px;
+        }
+
+        .char-accessory {
+            position: absolute;
+            right: -20px;
+            top: 50px;
+            font-size: 1.5rem;
+        }
+
+        .char-pet {
+            position: absolute;
+            bottom: -20px;
+            left: -30px;
+            font-size: 2rem;
+            animation: petBounce 1s infinite;
+        }
+
+        @keyframes petBounce {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-5px);
+            }
+        }
+
+        .char-name {
+            font-family: 'Cinzel', serif;
+            font-size: 1.2rem;
+            color: var(--gold);
+            margin-top: 30px;
+        }
+
+        .char-title {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* Adventure Cards */
+        .adventure-grid {
+            display: grid;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .adventure-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+            border-radius: 16px;
+            padding: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .adventure-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--gold);
+            box-shadow: 0 8px 25px rgba(255, 215, 0, 0.2);
+        }
+
+        .adventure-card.completed {
+            border-color: var(--leaf-green);
+            background: linear-gradient(135deg, rgba(42, 157, 143, 0.2), rgba(42, 157, 143, 0.1));
+        }
+
+        .adventure-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--fire-red), var(--fire-orange));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .adventure-info h3 {
+            font-family: 'Cinzel', serif;
+            font-size: 1rem;
+            margin-bottom: 4px;
+        }
+
+        .adventure-info p {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .adventure-progress {
+            margin-left: auto;
+            text-align: right;
+        }
+
+        .adventure-progress .stars {
+            color: var(--gold);
+            font-size: 0.9rem;
+        }
+
+        /* Shop */
+        .shop-section h2 {
+            font-family: 'Cinzel', serif;
+            text-align: center;
+            margin: 20px 0;
+            color: var(--gold);
+        }
+
+        .shop-category {
+            margin: 20px 0;
+        }
+
+        .shop-category h3 {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 8px;
+        }
+
+        .shop-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .shop-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 16px 8px;
+            text-align: center;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .shop-item:hover {
+            border-color: var(--gold);
+            transform: scale(1.05);
+        }
+
+        .shop-item.owned {
+            border-color: var(--leaf-green);
+        }
+
+        .shop-item.equipped {
+            border-color: var(--gold);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+        }
+
+        .shop-item .emoji {
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+
+        .shop-item .name {
+            font-size: 0.75rem;
+            margin-bottom: 4px;
+        }
+
+        .shop-item .price {
+            font-size: 0.7rem;
+            color: var(--gold);
+        }
+
+        .shop-item .price.owned-text {
+            color: var(--leaf-green);
+        }
+
+        /* Question Screen */
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .back-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: var(--text-light);
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        .question-progress {
+            display: flex;
+            gap: 6px;
+        }
+
+        .progress-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .progress-dot.correct {
+            background: var(--leaf-green);
+        }
+
+        .progress-dot.wrong {
+            background: var(--fire-red);
+        }
+
+        .progress-dot.current {
+            background: var(--gold);
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.3);
+            }
+        }
+
+        .player-health {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 12px 0;
+        }
+
+        .hearts {
+            font-size: 1.4rem;
+        }
+
+        .heart-empty {
+            opacity: 0.3;
+        }
+
+        .streak-display {
+            text-align: center;
+            margin: 8px 0;
+            font-size: 0.9rem;
+            color: var(--fire-orange);
+        }
+
+        .streak-display.on-fire {
+            animation: fireGlow 0.5s ease infinite alternate;
+        }
+
+        @keyframes fireGlow {
+            from {
+                text-shadow: 0 0 10px var(--fire-orange);
+            }
+
+            to {
+                text-shadow: 0 0 25px var(--fire-red);
+            }
+        }
+
+        .enemy-section {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .enemy-avatar {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 10px;
+            background: linear-gradient(135deg, var(--fire-red), var(--fire-orange));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .enemy-name {
+            font-family: 'Cinzel', serif;
+            color: var(--fire-red);
+            font-size: 1.1rem;
+        }
+
+        .enemy-hp-bar {
+            max-width: 200px;
+            margin: 10px auto;
+            height: 12px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .enemy-hp-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--fire-red), var(--fire-orange));
+            transition: width 0.5s ease;
+        }
+
+        .question-card {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 20px;
+            margin: 16px 0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .question-number {
+            color: var(--gold);
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .question-text {
+            font-size: 1rem;
+            line-height: 1.6;
+            margin-bottom: 16px;
+        }
+
+        .answers-grid {
+            display: grid;
+            gap: 10px;
+        }
+
+        .answer-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            padding: 14px 16px;
+            color: var(--text-light);
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .answer-btn:hover:not(:disabled) {
+            border-color: var(--gold);
+            background: rgba(255, 215, 0, 0.1);
+        }
+
+        .answer-btn.correct {
+            border-color: var(--leaf-green);
+            background: rgba(42, 157, 143, 0.3);
+        }
+
+        .answer-btn.wrong {
+            border-color: var(--fire-red);
+            background: rgba(230, 57, 70, 0.3);
+        }
+
+        .answer-btn:disabled {
+            cursor: not-allowed;
+        }
+
+        .answer-letter {
+            width: 28px;
+            height: 28px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+
+        .combo-display {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: 'Cinzel', serif;
+            font-size: 2rem;
+            color: var(--gold);
+            text-shadow: 0 0 30px var(--gold);
+            animation: comboAnim 0.8s ease-out forwards;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        @keyframes comboAnim {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.5);
+            }
+
+            50% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1.2);
+            }
+
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -70%) scale(1);
+            }
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+            border-radius: 24px;
+            padding: 30px 20px;
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .result-icon {
+            font-size: 4rem;
+            margin-bottom: 16px;
+        }
+
+        .result-title {
+            font-family: 'Cinzel', serif;
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+        }
+
+        .result-stars {
+            font-size: 2rem;
+            margin: 16px 0;
+        }
+
+        .result-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .result-stat {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 12px;
+            border-radius: 12px;
+        }
+
+        .result-stat .value {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--gold);
+        }
+
+        .result-stat .label {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        .result-xp {
+            background: linear-gradient(135deg, var(--leaf-green), var(--leaf-light));
+            padding: 12px 24px;
+            border-radius: 30px;
+            display: inline-block;
+            font-weight: 700;
+            margin: 16px 0;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--fire-red), var(--fire-orange));
+            border: none;
+            color: white;
+            padding: 14px 32px;
+            border-radius: 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 16px;
+            transition: transform 0.2s ease;
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.05);
+        }
+
+        .level-up-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .level-up-content {
+            text-align: center;
+            animation: levelUpBounce 0.6s ease;
+        }
+
+        @keyframes levelUpBounce {
+            0% {
+                transform: scale(0);
+            }
+
+            50% {
+                transform: scale(1.2);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .level-up-badge {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, var(--gold), var(--fire-orange));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            margin: 0 auto 20px;
+            box-shadow: 0 0 50px var(--gold);
+        }
+
+        .level-up-text {
+            font-family: 'Cinzel', serif;
+            font-size: 2rem;
+            color: var(--gold);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.9);
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            z-index: 3000;
+            animation: toastAnim 2s ease forwards;
+        }
+
+        .toast.success {
+            border: 2px solid var(--leaf-green);
+        }
+
+        .toast.error {
+            border: 2px solid var(--fire-red);
+        }
+
+        @keyframes toastAnim {
+            0% {
+                opacity: 0;
+                transform: translateX(-50%) translateY(20px);
+            }
+
+            10% {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+
+            90% {
+                opacity: 1;
+            }
+
+            100% {
+                opacity: 0;
+            }
+        }
+
+        .btn-cheat {
+            background: linear-gradient(135deg, #9b59b6, #8e44ad);
+            border: 2px dashed rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-cheat:hover {
+            transform: scale(1.05);
+            background: linear-gradient(135deg, #8e44ad, #9b59b6);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div class="icon">⚔️</div>
+                <div class="value" id="level">1</div>
+                <div class="label">Seviye</div>
+            </div>
+            <div class="stat-item">
+                <div class="icon">💰</div>
+                <div class="value" id="gold">0</div>
+                <div class="label">Altın</div>
+            </div>
+            <div class="stat-item">
+                <div class="icon">🔥</div>
+                <div class="value" id="streak">0</div>
+                <div class="label">Seri</div>
+            </div>
+            <div class="stat-item">
+                <div class="icon">⭐</div>
+                <div class="value" id="totalStars">0</div>
+                <div class="label">Yıldız</div>
+            </div>
+        </div>
+        <div class="xp-container">
+            <div class="xp-bar" id="xpBar" style="width: 0%"><span class="xp-text" id="xpText">0 / 100 XP</span></div>
+        </div>
+
+        <!-- NAV TABS -->
+        <div class="nav-tabs" id="navTabs">
+            <button class="nav-tab active" onclick="switchTab('home')">🏠 Ana Sayfa</button>
+            <button class="nav-tab" onclick="switchTab('character')">👤 Karakter</button>
+            <button class="nav-tab" onclick="switchTab('shop')">🛒 Mağaza</button>
+        </div>
+
+        <!-- HOME SCREEN -->
+        <div class="screen active" id="homeScreen">
+            <div class="header">
+                <h1>⚔️ Matematik Savaşçısı</h1>
+                <p class="subtitle">YKS TYT Matematik • RPG Macera</p>
+                <button class="btn-cheat" onclick="addGold()">+100 Altın 💰</button>
+            </div>
+            <div class="adventure-grid" id="adventureGrid"></div>
+        </div>
+
+        <!-- CHARACTER SCREEN -->
+        <div class="screen" id="characterScreen">
+            <div class="header">
+                <h1>👤 Karakterim</h1>
+            </div>
+            <div class="character-section">
+                <div class="character-avatar" id="charPreview">
+                    <span class="char-hat" id="charHat"></span>
+                    <span class="char-face" id="charFace">😊</span>
+                    <span class="char-body">👕</span>
+                    <span class="char-accessory" id="charAccessory"></span>
+                    <span class="char-pet" id="charPet"></span>
+                </div>
+                <div class="char-name" id="charName">Matematik Savaşçısı</div>
+                <div class="char-title" id="charTitle">Çırak</div>
+            </div>
+        </div>
+
+        <!-- SHOP SCREEN -->
+        <div class="screen" id="shopScreen">
+            <div class="shop-section">
+                <h2>🛒 Kozmetik Mağazası</h2>
+                <div class="shop-category">
+                    <h3>🎩 Şapkalar</h3>
+                    <div class="shop-grid" id="shopHats"></div>
+                </div>
+                <div class="shop-category">
+                    <h3>😎 Yüzler</h3>
+                    <div class="shop-grid" id="shopFaces"></div>
+                </div>
+                <div class="shop-category">
+                    <h3>⚔️ Aksesuarlar</h3>
+                    <div class="shop-grid" id="shopAccessories"></div>
+                </div>
+                <div class="shop-category">
+                    <h3>🐾 Evcil Hayvanlar</h3>
+                    <div class="shop-grid" id="shopPets"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- QUESTION SCREEN -->
+        <div class="screen" id="questionScreen">
+            <div class="question-header"><button class="back-btn" onclick="goHome()">← Geri</button>
+                <div class="question-progress" id="questionProgress"></div>
+            </div>
+            <div class="player-health"><span>❤️ Can:</span><span class="hearts" id="hearts">❤️❤️❤️</span></div>
+            <div class="streak-display" id="streakDisplay"></div>
+            <div class="enemy-section">
+                <div class="enemy-avatar" id="enemyAvatar">👹</div>
+                <div class="enemy-name" id="enemyName">Soru Canavarı</div>
+                <div class="enemy-hp-bar">
+                    <div class="enemy-hp-fill" id="enemyHp" style="width: 100%"></div>
+                </div>
+            </div>
+            <div class="question-card">
+                <div class="question-number" id="questionNumber">Soru 1/10</div>
+                <div class="question-text" id="questionText"></div>
+                <div class="answers-grid" id="answersGrid"></div>
+                <button class="btn-cheat" onclick="autoAnswer()" style="margin-top: 16px; width: 100%">✅ Doğru Cevabı
+                    Ver (Test)</button>
+            </div>
+        </div>
+
+        <!-- RESULT SCREEN -->
+        <div class="screen" id="resultScreen">
+            <div class="result-card">
+                <div class="result-icon" id="resultIcon">🏆</div>
+                <h2 class="result-title" id="resultTitle">Macera Tamamlandı!</h2>
+                <div class="result-stars" id="resultStars">⭐⭐⭐</div>
+                <div class="result-stats">
+                    <div class="result-stat">
+                        <div class="value" id="correctCount">0</div>
+                        <div class="label">Doğru</div>
+                    </div>
+                    <div class="result-stat">
+                        <div class="value" id="wrongCount">0</div>
+                        <div class="label">Yanlış</div>
+                    </div>
+                    <div class="result-stat">
+                        <div class="value" id="maxStreak">0</div>
+                        <div class="label">Max Seri</div>
+                    </div>
+                </div>
+                <div class="result-xp" id="resultXp">+50 XP</div>
+                <button class="btn-primary" onclick="goHome()">Ana Menüye Dön</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Shop Items - Using HTML entity codes for guaranteed compatibility
+        const shopItems = {
+            hats: [
+                { id: 'hat_none', emoji: '\u26AA', name: 'Yok', price: 0 },
+                { id: 'hat_crown', emoji: '\uD83D\uDC51', name: 'Kral Taci', price: 300 },
+                { id: 'hat_tophat', emoji: '\uD83C\uDFA9', name: 'Silindir', price: 150 },
+                { id: 'hat_grad', emoji: '\uD83C\uDF93', name: 'Mezuniyet', price: 100 },
+                { id: 'hat_angel', emoji: '\uD83D\uDE07', name: 'Melek', price: 200 },
+                { id: 'hat_devil', emoji: '\uD83D\uDE08', name: 'Seytan', price: 180 },
+                { id: 'hat_alien', emoji: '\uD83D\uDC7D', name: 'Uzayli', price: 250 },
+                { id: 'hat_ghost', emoji: '\uD83D\uDC7B', name: 'Hayalet', price: 160 },
+                { id: 'hat_star', emoji: '\u2B50', name: 'Yildiz', price: 400 },
+                { id: 'hat_fire', emoji: '\uD83D\uDD25', name: 'Ates', price: 350 },
+                { id: 'hat_moon', emoji: '\uD83C\uDF19', name: 'Ay', price: 120 },
+                { id: 'hat_sun', emoji: '\u2600', name: 'Gunes', price: 280 }
+            ],
+            faces: [
+                { id: 'face_default', emoji: '\uD83D\uDE0A', name: 'Mutlu', price: 0 },
+                { id: 'face_cool', emoji: '\uD83D\uDE0E', name: 'Havali', price: 80 },
+                { id: 'face_wink', emoji: '\uD83D\uDE09', name: 'Goz Kirpan', price: 60 },
+                { id: 'face_skull', emoji: '\uD83D\uDC80', name: 'Kafatasi', price: 150 },
+                { id: 'face_devil', emoji: '\uD83D\uDC7F', name: 'Kizgin', price: 120 },
+                { id: 'face_tongue', emoji: '\uD83D\uDE1C', name: 'Sapsal', price: 70 },
+                { id: 'face_cry', emoji: '\uD83D\uDE2D', name: 'Aglayan', price: 90 },
+                { id: 'face_angry', emoji: '\uD83D\uDE20', name: 'Sinirli', price: 100 },
+                { id: 'face_fear', emoji: '\uD83D\uDE31', name: 'Korku', price: 130 },
+                { id: 'face_love', emoji: '\uD83D\uDE0D', name: 'Asik', price: 140 },
+                { id: 'face_smirk', emoji: '\uD83D\uDE0F', name: 'Siritan', price: 110 },
+                { id: 'face_sleep', emoji: '\uD83D\uDE34', name: 'Uyuyan', price: 85 }
+            ],
+            accessories: [
+                { id: 'acc_none', emoji: '\u26AA', name: 'Yok', price: 0 },
+                { id: 'acc_sparkle', emoji: '\u2728', name: 'Isilti', price: 80 },
+                { id: 'acc_lightning', emoji: '\u26A1', name: 'Simsek', price: 150 },
+                { id: 'acc_diamond', emoji: '\uD83D\uDC8E', name: 'Elmas', price: 500 },
+                { id: 'acc_trophy', emoji: '\uD83C\uDFC6', name: 'Kupa', price: 350 },
+                { id: 'acc_muscle', emoji: '\uD83D\uDCAA', name: 'Guc', price: 180 },
+                { id: 'acc_money', emoji: '\uD83D\uDCB0', name: 'Hazine', price: 400 },
+                { id: 'acc_heart', emoji: '\u2764', name: 'Kalp', price: 100 },
+                { id: 'acc_star2', emoji: '\uD83C\uDF1F', name: 'Parlak Yildiz', price: 200 },
+                { id: 'acc_ring', emoji: '\uD83D\uDC8D', name: 'Yuzuk', price: 300 },
+                { id: 'acc_gem', emoji: '\uD83D\uDCA0', name: 'Mucevher', price: 250 },
+                { id: 'acc_princess', emoji: '\uD83D\uDC78', name: 'Prenses', price: 450 }
+            ],
+            pets: [
+                { id: 'pet_none', emoji: '\u26AA', name: 'Yok', price: 0 },
+                { id: 'pet_dragon', emoji: '\uD83D\uDC09', name: 'Ejderha', price: 500 },
+                { id: 'pet_snake', emoji: '\uD83D\uDC0D', name: 'Yilan', price: 150 },
+                { id: 'pet_cat', emoji: '\uD83D\uDC31', name: 'Kedi', price: 80 },
+                { id: 'pet_dog', emoji: '\uD83D\uDC36', name: 'Kopek', price: 80 },
+                { id: 'pet_monkey', emoji: '\uD83D\uDC35', name: 'Maymun', price: 120 },
+                { id: 'pet_pig', emoji: '\uD83D\uDC37', name: 'Domuz', price: 90 },
+                { id: 'pet_frog', emoji: '\uD83D\uDC38', name: 'Kurbaga', price: 100 },
+                { id: 'pet_chicken', emoji: '\uD83D\uDC14', name: 'Tavuk', price: 70 },
+                { id: 'pet_rabbit', emoji: '\uD83D\uDC30', name: 'Tavsan', price: 110 },
+                { id: 'pet_mouse', emoji: '\uD83D\uDC2D', name: 'Fare', price: 60 },
+                { id: 'pet_horse', emoji: '\uD83D\uDC34', name: 'At', price: 200 }
+            ]
+        };
+
+        const levelTitles = ['Çırak', 'Öğrenci', 'Savaşçı', 'Şövalye', 'Usta', 'Bilge', 'Efsane', 'Dahi', 'Tanrısal'];
+
+        // Game State
+        let gameState = {
+            level: 1, xp: 0, xpToNext: 100, gold: 0, streak: 0, maxStreak: 0, totalStars: 0,
+            completedAdventures: {},
+            adventureProgress: {}, // Saves progress for each adventure
+            currentAdventure: null, currentQuestion: 0, lives: 3, correct: 0, wrong: 0,
+            ownedItems: ['hat_none', 'face_default', 'acc_none', 'pet_none'],
+            equipped: { hat: 'hat_none', face: 'face_default', accessory: 'acc_none', pet: 'pet_none' }
+        };
+
+        const adventures = [
+            { id: 1, name: "Sayılar Ormanı", icon: "🌲", desc: "Temel sayı işlemleri", enemy: "🐺", enemyName: "Vahşi Kurt" },
+            { id: 2, name: "Kesirler Mağarası", icon: "🏔️", desc: "Kesir problemleri", enemy: "🦇", enemyName: "Mağara Yarasası" },
+            { id: 3, name: "Yüzdeler Kalesi", icon: "🏰", desc: "Yüzde hesaplamaları", enemy: "🐉", enemyName: "Ateş Ejderi" },
+            { id: 4, name: "Denklemler Vadisi", icon: "⛰️", desc: "Birinci derece denklemler", enemy: "👹", enemyName: "Dağ Devi" },
+            { id: 5, name: "Problemler Labirenti", icon: "🏛️", desc: "Sözel problemler", enemy: "🧙", enemyName: "Karanlık Büyücü" }
+        ];
+
+        const questions = {
+            1: [
+                { q: "24 ile 36'nın EBOB'u kaçtır?", a: ["8", "12", "6", "4"], c: 1 },
+                { q: "15 ile 20'nin EKOK'u kaçtır?", a: ["60", "30", "45", "120"], c: 0 },
+                { q: "(-5) × (-4) + (-3) = ?", a: ["17", "23", "-23", "-17"], c: 0 },
+                { q: "48'in asal çarpanları toplamı?", a: ["5", "7", "10", "6"], c: 0 },
+                { q: "3 ardışık tek sayı toplamı 45 ise en büyüğü?", a: ["15", "17", "13", "19"], c: 1 },
+                { q: "2³ + 3² = ?", a: ["17", "15", "13", "11"], c: 0 },
+                { q: "√144 = ?", a: ["11", "12", "13", "14"], c: 1 },
+                { q: "5! = ?", a: ["60", "120", "24", "720"], c: 1 },
+                { q: "|−7| + |3| − |−2| = ?", a: ["8", "10", "12", "6"], c: 0 },
+                { q: "72'nin pozitif bölen sayısı?", a: ["10", "12", "8", "14"], c: 1 }
+            ],
+            2: [
+                { q: "3/4 + 2/5 = ?", a: ["23/20", "5/9", "17/20", "11/20"], c: 0 },
+                { q: "5/6 − 1/3 = ?", a: ["1/2", "4/6", "2/3", "1/3"], c: 0 },
+                { q: "2/3 × 9/4 = ?", a: ["3/2", "6/7", "18/12", "2/3"], c: 0 },
+                { q: "4/5 ÷ 2/3 = ?", a: ["8/15", "6/5", "12/10", "2/5"], c: 1 },
+                { q: "Bir sayının 3/4'ü 45 ise sayı?", a: ["60", "50", "55", "65"], c: 0 },
+                { q: "120'nin 2/5'i?", a: ["48", "40", "36", "52"], c: 0 },
+                { q: "1/2 + 1/3 + 1/6 = ?", a: ["1", "5/6", "2/3", "11/12"], c: 0 },
+                { q: "15/8 tam sayılı kesir?", a: ["1 7/8", "2 1/8", "1 5/8", "2 7/8"], c: 0 },
+                { q: "0,75 kesir olarak?", a: ["3/4", "7/5", "5/7", "4/3"], c: 0 },
+                { q: "2/3'ün 3/4'ü?", a: ["1/2", "6/7", "8/12", "5/12"], c: 0 }
+            ],
+            3: [
+                { q: "200'ün %15'i?", a: ["30", "25", "35", "20"], c: 0 },
+                { q: "%20 indirimle 80 TL, orijinal fiyat?", a: ["96", "100", "90", "110"], c: 1 },
+                { q: "45, 180'in yüzde kaçı?", a: ["%20", "%25", "%30", "%35"], c: 1 },
+                { q: "30 kişinin %40'ı kız, kaç erkek?", a: ["18", "12", "15", "20"], c: 0 },
+                { q: "500 TL'nin %8 faizi?", a: ["40", "45", "35", "50"], c: 0 },
+                { q: "120→150 TL artış yüzdesi?", a: ["%25", "%20", "%30", "%15"], c: 0 },
+                { q: "%30 fazlası 130 ise sayı?", a: ["100", "90", "110", "95"], c: 0 },
+                { q: "%60'ı 90 olan sayı?", a: ["150", "140", "160", "145"], c: 0 },
+                { q: "Önce %10 sonra %20 zam, toplam?", a: ["%30", "%32", "%28", "%25"], c: 1 },
+                { q: "240'ın %75'i?", a: ["180", "160", "200", "170"], c: 0 }
+            ],
+            4: [
+                { q: "3x + 7 = 22, x = ?", a: ["5", "4", "6", "3"], c: 0 },
+                { q: "2(x - 3) = 14, x = ?", a: ["10", "8", "7", "11"], c: 0 },
+                { q: "5x - 3 = 2x + 9, x = ?", a: ["4", "3", "5", "6"], c: 0 },
+                { q: "x/4 + 2 = 7, x = ?", a: ["20", "18", "24", "16"], c: 0 },
+                { q: "4(2x+1) - 3(x-2) = 25, x = ?", a: ["3", "4", "5", "2"], c: 0 },
+                { q: "3 katının 5 fazlası 26, sayı?", a: ["7", "8", "6", "9"], c: 0 },
+                { q: "2x + 3y = 12, x=3 ise y?", a: ["2", "3", "1", "4"], c: 0 },
+                { q: "x² = 49, pozitif kök?", a: ["7", "6", "8", "9"], c: 0 },
+                { q: "3(x+2) = 2(x+5), x = ?", a: ["4", "3", "5", "2"], c: 0 },
+                { q: "|2x - 6| = 10, pozitif kök?", a: ["8", "2", "6", "10"], c: 0 }
+            ],
+            5: [
+                { q: "Ali yaşı Veli'nin 2 katı, toplam 36. Ali?", a: ["24", "12", "18", "20"], c: 0 },
+                { q: "60 km/s hızla 180 km kaç saat?", a: ["3", "2", "4", "2.5"], c: 0 },
+                { q: "6 günde biten iş + 3 günde biten, birlikte?", a: ["2", "3", "4", "1.5"], c: 0 },
+                { q: "3 yıl önce 12, 5 yıl sonra?", a: ["20", "18", "17", "22"], c: 0 },
+                { q: "50+80=130 TL, 117 TL ödendi, indirim?", a: ["%10", "%15", "%8", "%12"], c: 0 },
+                { q: "4 ve 6 saatte dolan havuz, birlikte?", a: ["2.4", "3", "5", "2"], c: 0 },
+                { q: "Yaş farkı 5, toplam 25, büyük?", a: ["15", "10", "12", "18"], c: 0 },
+                { q: "60 km/s yarı, 40 km/s yarı, ortalama?", a: ["48", "50", "45", "52"], c: 0 },
+                { q: "5 kalem 3 silgi=23, 3 kalem 5 silgi=17, kalem?", a: ["4", "3", "5", "2"], c: 0 },
+                { q: "%40 fazla - %20 eksik = 30, sayı?", a: ["50", "40", "60", "45"], c: 0 }
+            ]
+        };
+
+        function loadGame() {
+            const saved = localStorage.getItem('mathWarriorSave');
+            if (saved) gameState = { ...gameState, ...JSON.parse(saved) };
+            updateUI();
+            renderShop();
+            updateCharacter();
+        }
+
+        function saveGame() {
+            localStorage.setItem('mathWarriorSave', JSON.stringify(gameState));
+        }
+
+        function updateUI() {
+            document.getElementById('level').textContent = gameState.level;
+            document.getElementById('gold').textContent = gameState.gold;
+            document.getElementById('streak').textContent = gameState.streak;
+            document.getElementById('totalStars').textContent = gameState.totalStars;
+            const xpPercent = (gameState.xp / gameState.xpToNext) * 100;
+            document.getElementById('xpBar').style.width = xpPercent + '%';
+            document.getElementById('xpText').textContent = `${gameState.xp} / ${gameState.xpToNext} XP`;
+            document.getElementById('charTitle').textContent = levelTitles[Math.min(gameState.level - 1, levelTitles.length - 1)];
+        }
+
+        function updateCharacter() {
+            const hatItem = shopItems.hats.find(i => i.id === gameState.equipped.hat);
+            const faceItem = shopItems.faces.find(i => i.id === gameState.equipped.face);
+            const accItem = shopItems.accessories.find(i => i.id === gameState.equipped.accessory);
+            const petItem = shopItems.pets.find(i => i.id === gameState.equipped.pet);
+
+            document.getElementById('charHat').textContent = hatItem && hatItem.id !== 'hat_none' ? hatItem.emoji : '';
+            document.getElementById('charFace').textContent = faceItem ? faceItem.emoji : '🧑';
+            document.getElementById('charAccessory').textContent = accItem && accItem.id !== 'acc_none' ? accItem.emoji : '';
+            document.getElementById('charPet').textContent = petItem && petItem.id !== 'pet_none' ? petItem.emoji : '';
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+
+            if (tab === 'home') {
+                document.querySelector('.nav-tab:nth-child(1)').classList.add('active');
+                document.getElementById('homeScreen').classList.add('active');
+            } else if (tab === 'character') {
+                document.querySelector('.nav-tab:nth-child(2)').classList.add('active');
+                document.getElementById('characterScreen').classList.add('active');
+            } else if (tab === 'shop') {
+                document.querySelector('.nav-tab:nth-child(3)').classList.add('active');
+                document.getElementById('shopScreen').classList.add('active');
+            }
+        }
+
+        function renderShop() {
+            renderShopCategory('shopHats', [...shopItems.hats].sort((a, b) => a.price - b.price), 'hat');
+            renderShopCategory('shopFaces', [...shopItems.faces].sort((a, b) => a.price - b.price), 'face');
+            renderShopCategory('shopAccessories', [...shopItems.accessories].sort((a, b) => a.price - b.price), 'accessory');
+            renderShopCategory('shopPets', [...shopItems.pets].sort((a, b) => a.price - b.price), 'pet');
+        }
+
+        function renderShopCategory(containerId, items, type) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = items.map(item => {
+                const owned = gameState.ownedItems.includes(item.id);
+                const equipped = gameState.equipped[type] === item.id;
+                return `
+                    <div class="shop-item ${owned ? 'owned' : ''} ${equipped ? 'equipped' : ''}" onclick="handleShopItem('${item.id}', '${type}', ${item.price})">
+                        <div class="emoji">${item.emoji}</div>
+                        <div class="name">${item.name}</div>
+                        <div class="price ${owned ? 'owned-text' : ''}">${owned ? (equipped ? '✓ Giyili' : 'Sahip') : '💰 ' + item.price}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function handleShopItem(itemId, type, price) {
+            if (gameState.ownedItems.includes(itemId)) {
+                gameState.equipped[type] = itemId;
+                showToast('✓ Giyildi!', 'success');
+            } else {
+                if (gameState.gold >= price) {
+                    gameState.gold -= price;
+                    gameState.ownedItems.push(itemId);
+                    gameState.equipped[type] = itemId;
+                    showToast(`✓ ${price} altına satın alındı!`, 'success');
+                } else {
+                    showToast('❌ Yeterli altın yok!', 'error');
+                    return;
+                }
+            }
+            saveGame();
+            updateUI();
+            updateCharacter();
+            renderShop();
+        }
+
+        function showToast(message, type) {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 2000);
+        }
+
+        function renderAdventures() {
+            const grid = document.getElementById('adventureGrid');
+            grid.innerHTML = adventures.map(adv => {
+                const isCompleted = gameState.completedAdventures[adv.id];
+                const stars = isCompleted ? isCompleted.stars : 0;
+                return `
+                    <div class="adventure-card ${isCompleted ? 'completed' : ''}" onclick="startAdventure(${adv.id})">
+                        <div class="adventure-icon">${adv.icon}</div>
+                        <div class="adventure-info"><h3>${adv.name}</h3><p>${adv.desc}</p></div>
+                        <div class="adventure-progress"><div class="stars">${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)}</div></div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function startAdventure(id) {
+            gameState.currentAdventure = id;
+
+            // Check if there's saved progress for this adventure
+            const saved = gameState.adventureProgress[id];
+            if (saved && saved.currentQuestion < 10 && saved.lives > 0) {
+                // Resume from saved progress
+                gameState.currentQuestion = saved.currentQuestion;
+                gameState.lives = saved.lives;
+                gameState.correct = saved.correct;
+                gameState.wrong = saved.wrong;
+                gameState.maxStreak = saved.maxStreak;
+                gameState.streak = saved.streak;
+            } else {
+                // Start fresh
+                gameState.currentQuestion = 0;
+                gameState.lives = 3;
+                gameState.correct = 0;
+                gameState.wrong = 0;
+                gameState.maxStreak = 0;
+                gameState.streak = 0;
+            }
+
+            document.getElementById('navTabs').style.display = 'none';
+            showScreen('questionScreen');
+            showQuestion();
+        }
+
+        function saveAdventureProgress() {
+            if (gameState.currentAdventure) {
+                gameState.adventureProgress[gameState.currentAdventure] = {
+                    currentQuestion: gameState.currentQuestion,
+                    lives: gameState.lives,
+                    correct: gameState.correct,
+                    wrong: gameState.wrong,
+                    maxStreak: gameState.maxStreak,
+                    streak: gameState.streak
+                };
+                saveGame();
+            }
+        }
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function showQuestion() {
+            const q = questions[gameState.currentAdventure][gameState.currentQuestion];
+            const adv = adventures.find(a => a.id === gameState.currentAdventure);
+
+            document.getElementById('questionProgress').innerHTML = questions[gameState.currentAdventure].map((_, i) => {
+                let cls = 'progress-dot';
+                if (i < gameState.currentQuestion) cls += ' correct';
+                if (i === gameState.currentQuestion) cls += ' current';
+                return `<div class="${cls}"></div>`;
+            }).join('');
+
+            document.getElementById('hearts').innerHTML = '❤️'.repeat(gameState.lives) + '<span class="heart-empty">🖤</span>'.repeat(3 - gameState.lives);
+
+            const sd = document.getElementById('streakDisplay');
+            if (gameState.streak >= 3) { sd.textContent = `🔥 ${gameState.streak} Seri!`; sd.classList.add('on-fire'); }
+            else { sd.textContent = ''; sd.classList.remove('on-fire'); }
+
+            document.getElementById('enemyAvatar').textContent = adv.enemy;
+            document.getElementById('enemyName').textContent = `${adv.enemyName} #${gameState.currentQuestion + 1}`;
+            document.getElementById('enemyHp').style.width = '100%';
+            document.getElementById('questionNumber').textContent = `Soru ${gameState.currentQuestion + 1}/10`;
+            document.getElementById('questionText').textContent = q.q;
+            document.getElementById('answersGrid').innerHTML = q.a.map((ans, i) => `
+                <button class="answer-btn" onclick="checkAnswer(${i})">
+                    <span class="answer-letter">${String.fromCharCode(65 + i)}</span><span>${ans}</span>
+                </button>
+            `).join('');
+        }
+
+        function checkAnswer(selected) {
+            const q = questions[gameState.currentAdventure][gameState.currentQuestion];
+            const buttons = document.querySelectorAll('.answer-btn');
+            buttons.forEach(btn => btn.disabled = true);
+            buttons[q.c].classList.add('correct');
+
+            if (selected === q.c) {
+                gameState.correct++;
+                gameState.streak++;
+                gameState.maxStreak = Math.max(gameState.maxStreak, gameState.streak);
+                gameState.gold += 10 + (gameState.streak * 2);
+                document.getElementById('enemyHp').style.width = '0%';
+                showCombo();
+            } else {
+                buttons[selected].classList.add('wrong');
+                gameState.wrong++;
+                gameState.streak = 0;
+                gameState.lives--;
+            }
+            updateUI();
+            saveGame();
+
+            setTimeout(() => {
+                if (gameState.lives <= 0 || gameState.currentQuestion >= 9) endAdventure(gameState.lives > 0);
+                else { gameState.currentQuestion++; showQuestion(); }
+            }, 1500);
+        }
+
+        function showCombo() {
+            if (gameState.streak >= 2) {
+                const div = document.createElement('div');
+                div.className = 'combo-display';
+                div.textContent = gameState.streak >= 5 ? '🔥 LEGENDARY!' : gameState.streak >= 3 ? '⚡ COMBO x' + gameState.streak : '✨ x' + gameState.streak;
+                document.body.appendChild(div);
+                setTimeout(() => div.remove(), 800);
+            }
+        }
+
+        function endAdventure(completed) {
+            const stars = completed ? (gameState.correct >= 9 ? 3 : gameState.correct >= 7 ? 2 : 1) : 0;
+            const xpGained = gameState.correct * 10 + (gameState.maxStreak * 5);
+
+            if (stars > 0) {
+                const prev = gameState.completedAdventures[gameState.currentAdventure];
+                if (!prev || prev.stars < stars) {
+                    gameState.completedAdventures[gameState.currentAdventure] = { stars };
+                    gameState.totalStars = Object.values(gameState.completedAdventures).reduce((sum, a) => sum + a.stars, 0);
+                }
+            }
+
+            // Clear saved progress for this adventure (completed or failed)
+            delete gameState.adventureProgress[gameState.currentAdventure];
+
+            gameState.xp += xpGained;
+            checkLevelUp();
+
+            document.getElementById('resultIcon').textContent = completed ? '🏆' : '💀';
+            document.getElementById('resultTitle').textContent = completed ? 'Macera Tamamlandı!' : 'Macera Başarısız';
+            document.getElementById('resultStars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+            document.getElementById('correctCount').textContent = gameState.correct;
+            document.getElementById('wrongCount').textContent = gameState.wrong;
+            document.getElementById('maxStreak').textContent = gameState.maxStreak;
+            document.getElementById('resultXp').textContent = `+${xpGained} XP`;
+
+            updateUI();
+            saveGame();
+            showScreen('resultScreen');
+        }
+
+        function checkLevelUp() {
+            while (gameState.xp >= gameState.xpToNext) {
+                gameState.xp -= gameState.xpToNext;
+                gameState.level++;
+                gameState.xpToNext = Math.floor(gameState.xpToNext * 1.5);
+                showLevelUp();
+            }
+        }
+
+        function showLevelUp() {
+            const overlay = document.createElement('div');
+            overlay.className = 'level-up-overlay';
+            overlay.innerHTML = `<div class="level-up-content"><div class="level-up-badge">🎖️</div><div class="level-up-text">SEVİYE ${gameState.level}!</div></div>`;
+            document.body.appendChild(overlay);
+            setTimeout(() => overlay.remove(), 2000);
+        }
+
+        function goHome() {
+            saveAdventureProgress(); // Save progress before leaving
+            document.getElementById('navTabs').style.display = 'flex';
+            switchTab('home');
+            renderAdventures();
+            updateUI();
+        }
+
+        // Cheat/Test Functions
+        function addGold() {
+            gameState.gold += 100;
+            saveGame();
+            updateUI();
+            showToast('+100 Altın eklendi!', 'success');
+        }
+
+        function autoAnswer() {
+            const q = questions[gameState.currentAdventure][gameState.currentQuestion];
+            checkAnswer(q.c);
+        }
+
+        // Init
+        loadGame();
+        renderAdventures();
+    </script>
+</body>
+
+</html>
